@@ -7,43 +7,56 @@ const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent("Hi Autometa
 const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
 ---
 
-<!-- Floating trigger -->
+<!-- Floating trigger. On desktop it stays above the overlay while the menu is
+     open and turns into the close button (WhatsApp glyph and label cross-fade
+     to an X and "Close"). On mobile the bottom sheet covers it. -->
 <button
   id="contact-fab"
   type="button"
   aria-label="Contact us"
   aria-haspopup="dialog"
-  class="group fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 py-2.5 pl-2.5 pr-3 text-sm font-medium shadow-lg backdrop-blur-md transition-transform duration-150 ease-out motion-safe:hover:-translate-y-0.5 active:scale-[0.96] card-highlight"
+  aria-expanded="false"
+  aria-controls="contact-modal"
+  class="group fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 py-2.5 pl-2.5 pr-3 text-sm font-medium shadow-lg backdrop-blur-md transition-transform duration-150 ease-out motion-safe:hover:-translate-y-0.5 active:scale-[0.96] card-highlight sm:z-[110]"
 >
-  <span class="inline-flex size-7 items-center justify-center rounded-full bg-[#25D366] text-white">
-    <Icon name="whatsapp" size={17} />
+  <span class="fab-icon inline-grid size-7 place-items-center rounded-full bg-[#25D366] text-white">
+    <Icon name="whatsapp" size={17} class="fab-wa" />
+    <Icon name="x" size={16} class="fab-x" />
   </span>
-  <span class="hidden sm:inline">Chat with us</span>
+  <span class="fab-label hidden sm:inline-grid">
+    <span class="fab-label-open">Chat with us</span>
+    <span class="fab-label-close" aria-hidden="true">Close</span>
+  </span>
 </button>
 
 <!-- Contact modal -->
 <div
   id="contact-modal"
-  class="fixed inset-0 z-[100] flex items-center justify-center p-4"
+  class="fixed inset-0 z-[100] flex items-end justify-center sm:justify-end sm:pb-[82px] sm:pr-5"
   role="dialog"
   aria-modal="true"
   aria-labelledby="contact-modal-title"
 >
   <div class="modal-backdrop absolute inset-0 bg-overlay backdrop-blur-sm"></div>
 
-  <div class="modal-panel relative w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-card shadow-xl card-highlight">
+  <div class="modal-panel relative w-full overflow-hidden rounded-t-2xl border-x-0 border-b-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-xl card-highlight sm:max-w-sm sm:rounded-2xl sm:border sm:pb-0">
+    <!-- Drag handle (mobile bottom sheet only) -->
+    <div class="flex justify-center pt-2.5 sm:hidden" aria-hidden="true">
+      <span class="h-1 w-10 rounded-full bg-border-strong"></span>
+    </div>
+
     <!-- Close -->
     <button
       id="contact-modal-close"
       type="button"
       aria-label="Close"
-      class="absolute right-3 top-3 z-10 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card-muted hover:text-foreground"
+      class="absolute right-3 top-3 z-10 inline-flex size-8 sm:hidden items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card-muted hover:text-foreground"
     >
       <Icon name="x" size={18} />
     </button>
 
     <!-- Header -->
-    <div class="flex flex-col items-center gap-3 px-6 pb-5 pt-8 text-center">
+    <div class="flex flex-col items-center gap-3 px-6 pb-5 pt-5 text-center sm:pt-8">
       <span class="inline-flex size-12 items-center justify-center rounded-xl bg-[#25D366]/15 text-[#25D366]">
         <Icon name="chat" size={24} />
       </span>
@@ -115,7 +128,12 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
    * goes from display:none to shown. Visibility also takes the closed modal out
    * of the tab order and the accessibility tree.
    * Enter 250ms, exit faster at 150ms: the user has already decided to leave.
-   * Modals stay centred, so transform-origin: center is correct here.
+   *
+   * Desktop (640px and up): a menu that grows out of the floating button. It is
+   * pinned just above the button at the bottom right, so it scales from its
+   * bottom-right corner, and the button stays above the overlay as the close
+   * control. Below 640px the same panel becomes a bottom sheet (media query
+   * further down).
    */
   #contact-modal {
     visibility: hidden;
@@ -139,9 +157,9 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
 
   #contact-modal .modal-panel {
     opacity: 0;
-    scale: 0.96;
+    scale: 0.97;
     translate: 0 8px;
-    transform-origin: center;
+    transform-origin: bottom right;
     transition:
       opacity 0.15s var(--ease-out-strong),
       scale 0.15s var(--ease-out-strong),
@@ -154,10 +172,93 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
     transition-duration: 0.25s;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  /* Button morph: the WhatsApp glyph and the X share one cell and cross-fade
+     with a small turn; the label swaps from "Chat with us" to "Close" the same
+     way. Both labels share a grid cell so the pill doesn't change width. */
+  #contact-fab :global(.fab-wa),
+  #contact-fab :global(.fab-x),
+  #contact-fab .fab-label > span {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.15s ease,
+      scale 0.2s var(--ease-out-strong),
+      rotate 0.2s var(--ease-out-strong);
+  }
+  #contact-fab .fab-label-close {
+    justify-self: center;
+  }
+  #contact-fab :global(.fab-x),
+  #contact-fab .fab-label-close {
+    opacity: 0;
+  }
+  #contact-fab :global(.fab-x) {
+    scale: 0.8;
+    rotate: -45deg;
+  }
+  #contact-fab.is-open :global(.fab-wa) {
+    opacity: 0;
+    scale: 0.8;
+    rotate: 45deg;
+  }
+  #contact-fab.is-open :global(.fab-x),
+  #contact-fab.is-open .fab-label-close {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  #contact-fab.is-open .fab-label-open {
+    opacity: 0;
+  }
+
+  /*
+   * Mobile: bottom sheet. The panel slides up from below the viewport on the
+   * drawer curve (fast start, long soft settle) and is fully opaque the whole
+   * way, so it reads as a physical sheet rather than a fading card. Exit is
+   * quicker (200ms) than entrance (400ms). The sheet can be dragged down to
+   * dismiss; while dragging, the script turns the transition off and drives
+   * `translate` directly, so touch-action: none keeps the page from scrolling.
+   */
+  @media (max-width: 639.98px) {
+    #contact-modal {
+      transition-delay: 0.2s;
+    }
+    #contact-modal .modal-backdrop {
+      transition-duration: 0.2s;
+    }
+    #contact-modal.is-open .modal-backdrop {
+      transition-duration: 0.4s;
+    }
     #contact-modal .modal-panel {
+      opacity: 1;
+      scale: 1;
+      translate: 0 100%;
+      touch-action: none;
+      transition: translate 0.2s var(--ease-out-strong);
+    }
+    #contact-modal.is-open .modal-panel {
+      translate: 0 0;
+      transition-duration: 0.4s;
+      transition-timing-function: var(--ease-drawer);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #contact-fab :global(.fab-wa),
+    #contact-fab :global(.fab-x) {
+      scale: 1 !important;
+      rotate: 0deg !important;
+    }
+    #contact-modal .modal-panel,
+    #contact-modal.is-open .modal-panel {
       scale: 1;
       translate: 0 0;
+    }
+    #contact-modal .modal-panel {
+      opacity: 0;
+      transition: opacity 0.15s var(--ease-out-strong);
+    }
+    #contact-modal.is-open .modal-panel {
+      opacity: 1;
     }
   }
 </style>
@@ -166,25 +267,39 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
   const fab = document.getElementById('contact-fab');
   const modal = document.getElementById('contact-modal');
   const closeBtn = document.getElementById('contact-modal-close');
-  const backdrop = modal?.querySelector('.modal-backdrop');
+  const backdrop = modal?.querySelector<HTMLElement>('.modal-backdrop');
+  const panel = modal?.querySelector<HTMLElement>('.modal-panel');
+  const sheetQuery = window.matchMedia('(max-width: 639.98px)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let lastFocused: HTMLElement | null = null;
 
   const openModal = () => {
     if (!modal) return;
     lastFocused = document.activeElement as HTMLElement;
     modal.classList.add('is-open');
+    fab?.classList.add('is-open');
+    fab?.setAttribute('aria-expanded', 'true');
+    fab?.setAttribute('aria-label', 'Close contact options');
     document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => closeBtn?.focus());
+    // Mobile sheet: focus its close button. Desktop: the button that opened the
+    // menu is now its close control, so focus the first option instead.
+    const target = sheetQuery.matches ? closeBtn : modal.querySelector<HTMLElement>('.modal-panel a');
+    requestAnimationFrame(() => target?.focus({ preventScroll: true }));
   };
 
   const closeModal = () => {
     if (!modal) return;
     modal.classList.remove('is-open');
+    fab?.classList.remove('is-open');
+    fab?.setAttribute('aria-expanded', 'false');
+    fab?.setAttribute('aria-label', 'Contact us');
     document.body.style.overflow = '';
-    lastFocused?.focus();
+    lastFocused?.focus({ preventScroll: true });
   };
 
-  fab?.addEventListener('click', openModal);
+  fab?.addEventListener('click', () =>
+    modal?.classList.contains('is-open') ? closeModal() : openModal(),
+  );
   closeBtn?.addEventListener('click', closeModal);
   backdrop?.addEventListener('click', closeModal);
 
@@ -200,4 +315,57 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
       openModal();
     }
   });
+
+  // Drag the bottom sheet down to dismiss (mobile only).
+  // Dismisses past 25% of the sheet's height, or on a quick flick.
+  if (panel && backdrop) {
+    let startY = 0;
+    let startTime = 0;
+    let offset = 0;
+    let dragging = false;
+
+    const reset = () => {
+      panel.style.transition = '';
+      panel.style.translate = '';
+      backdrop.style.transition = '';
+      backdrop.style.opacity = '';
+    };
+
+    panel.addEventListener('pointerdown', (e) => {
+      if (!sheetQuery.matches || reducedMotion.matches) return;
+      if (!modal?.classList.contains('is-open')) return;
+      if ((e.target as HTMLElement).closest('a, button')) return;
+      dragging = true;
+      startY = e.clientY;
+      startTime = performance.now();
+      offset = 0;
+      panel.setPointerCapture(e.pointerId);
+      panel.style.transition = 'none';
+      backdrop.style.transition = 'none';
+    });
+
+    panel.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const delta = e.clientY - startY;
+      // Pulling up past the top resists, so the sheet doesn't detach.
+      offset = delta > 0 ? delta : -Math.sqrt(-delta) * 2;
+      panel.style.translate = `0 ${offset}px`;
+      const progress = Math.max(0, offset) / panel.offsetHeight;
+      backdrop.style.opacity = String(1 - progress);
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      const velocity = offset / Math.max(1, performance.now() - startTime);
+      const shouldClose = offset > panel.offsetHeight * 0.25 || velocity > 0.5;
+      // Clearing the inline styles hands control back to the CSS transition,
+      // which animates from the dragged position to open or closed.
+      reset();
+      if (shouldClose) closeModal();
+    };
+
+    panel.addEventListener('pointerup', endDrag);
+    panel.addEventListener('pointercancel', endDrag);
+  }
 </script>
