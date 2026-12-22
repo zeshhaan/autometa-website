@@ -53,69 +53,71 @@ const tint = (l: number, c: number, a = 1) => `oklch(${l} ${c} ${area.accentHue}
       ) : (
         <div class="relative flex aspect-[4/3] items-center justify-center p-6" aria-hidden="true" data-bx>
           {area.visual === 'phone' ? (
-            <div class="relative flex h-full w-full items-center justify-center">
+            <div class="relative flex h-full w-full items-center justify-center [container-type:size]">
+              <!-- Sized in cqh/em so the whole device scales as one piece: corner radius, notch and
+                   content keep the same proportions on a phone screen as on a laptop. -->
               {[1, 0].map((n) => (
                 <div
-                  class={`absolute h-[92%] ${n === 1 ? 'hidden translate-x-[42%] translate-y-[4%] rotate-[6deg] opacity-70 sm:block' : '-translate-x-[12%] -rotate-[3deg] sm:-translate-x-[22%]'}`}
+                  class={`absolute h-[92%] ${n === 1 ? 'hidden translate-x-[42%] translate-y-[4%] rotate-[6deg] opacity-70 sm:block' : '-rotate-[3deg] sm:-translate-x-[22%]'}`}
                 >
                 <div
-                  class={`bx-float flex aspect-[9/19.5] h-full flex-col overflow-hidden rounded-[2.1rem] border border-border-strong bg-card p-[5px] shadow-2xl`}
+                  class={`bx-float flex aspect-[9/19.5] h-full flex-col overflow-hidden rounded-[2.1em] border border-border-strong bg-card p-[0.3125em] text-[4.73cqh] shadow-2xl`}
                   style={`animation-delay: ${n * -2}s`}
                 >
-                  <div class="relative flex flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-card-muted/60">
-                    <div class="flex items-center justify-between px-4 pt-2.5">
-                      <span class="h-1.5 w-5 rounded-full bg-foreground/40"></span>
-                      <span class="h-[14px] w-14 rounded-full bg-background"></span>
-                      <span class="h-1.5 w-6 rounded-full bg-foreground/40"></span>
+                  <div class="relative flex flex-1 flex-col overflow-hidden rounded-[1.75em] bg-card-muted/60">
+                    <div class="flex items-center justify-between px-[1em] pt-[0.625em]">
+                      <span class="h-[0.375em] w-[1.25em] rounded-full bg-foreground/40"></span>
+                      <span class="h-[0.875em] w-[3.5em] rounded-full bg-background"></span>
+                      <span class="h-[0.375em] w-[1.5em] rounded-full bg-foreground/40"></span>
                     </div>
                     {n === 0 && (
-                      <div class="bx-toast absolute inset-x-2 top-7 z-10 flex items-center gap-2 rounded-xl border border-border bg-card/95 p-2 shadow-lg backdrop-blur">
-                        <span class="size-5 shrink-0 rounded-md" style={`background: ${tint(0.72, 0.15, 0.9)}`}></span>
-                        <span class="flex flex-1 flex-col gap-1">
-                          <span class="h-1.5 w-2/3 rounded-full bg-foreground/50"></span>
-                          <span class="h-1 w-1/2 rounded-full bg-border-strong"></span>
+                      <div class="bx-toast absolute inset-x-[0.5em] top-[1.75em] z-10 flex items-center gap-[0.5em] rounded-[0.65625em] border border-border bg-card/95 p-[0.5em] shadow-lg backdrop-blur">
+                        <span class="size-[1.25em] shrink-0 rounded-[0.328em]" style={`background: ${tint(0.72, 0.15, 0.9)}`}></span>
+                        <span class="flex flex-1 flex-col gap-[0.25em]">
+                          <span class="h-[0.375em] w-2/3 rounded-full bg-foreground/50"></span>
+                          <span class="h-[0.25em] w-1/2 rounded-full bg-border-strong"></span>
                         </span>
                       </div>
                     )}
                     {n === 0 ? (
-                      <div class="flex flex-1 flex-col gap-2.5 px-3 pt-4">
-                        <span class="h-2.5 w-1/2 rounded-full bg-foreground/50"></span>
-                        <span class="h-1.5 w-1/3 rounded-full bg-border-strong"></span>
-                        <div class="bx-shine relative mt-1 flex flex-col gap-1.5 overflow-hidden rounded-xl p-3" style={`background: ${tint(0.65, 0.14, 0.55)}`}>
-                          <span class="h-1.5 w-1/3 rounded-full bg-white/60"></span>
-                          <span class="h-3 w-2/3 rounded-full bg-white/85"></span>
-                          <span class="mt-2 h-1.5 w-1/2 rounded-full bg-white/50"></span>
+                      <div class="flex min-h-0 flex-1 flex-col *:shrink-0 gap-[0.625em] overflow-hidden px-[0.75em] pt-[1em]">
+                        <span class="h-[0.625em] w-1/2 rounded-full bg-foreground/50"></span>
+                        <span class="h-[0.375em] w-1/3 rounded-full bg-border-strong"></span>
+                        <div class="bx-shine relative mt-[0.25em] flex flex-col gap-[0.375em] overflow-hidden rounded-[0.65625em] p-[0.75em]" style={`background: ${tint(0.65, 0.14, 0.55)}`}>
+                          <span class="h-[0.375em] w-1/3 rounded-full bg-white/60"></span>
+                          <span class="h-[0.75em] w-2/3 rounded-full bg-white/85"></span>
+                          <span class="mt-[0.5em] h-[0.375em] w-1/2 rounded-full bg-white/50"></span>
                         </div>
                         {[0, 1, 2].map((k) => (
-                          <div class="bx-row flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5" style={`animation-delay: ${k * 0.25}s`}>
-                            <span class="size-5 shrink-0 rounded-md" style={`background: ${tint(0.72, 0.15, 0.25 + k * 0.15)}`}></span>
-                            <span class="flex flex-1 flex-col gap-1">
-                              <span class="h-1.5 w-3/4 rounded-full bg-border-strong"></span>
-                              <span class="h-1 w-1/2 rounded-full bg-border"></span>
+                          <div class="bx-row flex items-center gap-[0.5em] rounded-[0.4375em] border border-border bg-card px-[0.5em] py-[0.375em]" style={`animation-delay: ${k * 0.25}s`}>
+                            <span class="size-[1.25em] shrink-0 rounded-[0.328em]" style={`background: ${tint(0.72, 0.15, 0.25 + k * 0.15)}`}></span>
+                            <span class="flex flex-1 flex-col gap-[0.25em]">
+                              <span class="h-[0.375em] w-3/4 rounded-full bg-border-strong"></span>
+                              <span class="h-[0.25em] w-1/2 rounded-full bg-border"></span>
                             </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div class="flex flex-1 flex-col gap-2 px-3 pt-4">
-                        <span class="relative aspect-square w-full rounded-xl" style={`background: ${tint(0.72, 0.15, 0.3)}`}>
-                          <span class="bx-heart absolute right-2 top-2 size-4 rounded-full" style="background: oklch(0.68 0.2 15)"></span>
+                      <div class="flex min-h-0 flex-1 flex-col *:shrink-0 gap-[0.5em] overflow-hidden px-[0.75em] pt-[1em]">
+                        <span class="relative aspect-square w-full rounded-[0.65625em]" style={`background: ${tint(0.72, 0.15, 0.3)}`}>
+                          <span class="bx-heart absolute right-[0.5em] top-[0.5em] size-[1em] rounded-full" style="background: oklch(0.68 0.2 15)"></span>
                         </span>
-                        <span class="h-2 w-2/3 rounded-full bg-foreground/40"></span>
-                        <span class="h-1.5 w-1/3 rounded-full bg-border-strong"></span>
-                        <span class="bx-pulse mb-2 mt-auto h-6 rounded-full" style={`background: ${tint(0.72, 0.15, 0.8)}`}></span>
+                        <span class="h-[0.5em] w-2/3 rounded-full bg-foreground/40"></span>
+                        <span class="h-[0.375em] w-1/3 rounded-full bg-border-strong"></span>
+                        <span class="bx-pulse mb-[0.5em] mt-auto h-[1.5em] rounded-full" style={`background: ${tint(0.72, 0.15, 0.8)}`}></span>
                       </div>
                     )}
-                    <div class="relative mt-auto grid grid-cols-4 justify-items-center border-t border-border bg-card/80 px-3 pb-1.5 pt-2">
+                    <div class="relative mt-auto grid grid-cols-4 justify-items-center border-t border-border bg-card/80 px-[0.75em] pb-[0.375em] pt-[0.5em]">
                       {[0, 1, 2, 3].map(() => (
-                        <span class="size-2.5 rounded-[4px] bg-border-strong"></span>
+                        <span class="size-[0.625em] rounded-[0.25em] bg-border-strong"></span>
                       ))}
                       <!-- active tab indicator: one grid cell wide, hops by translateX(100%) steps -->
-                      <span class="bx-tab absolute left-3 top-2 flex w-[calc((100%-1.5rem)/4)] justify-center">
-                        <span class="size-2.5 rounded-[4px]" style={`background: ${tint(0.72, 0.15, 1)}`}></span>
+                      <span class="bx-tab absolute left-[0.75em] top-[0.5em] flex w-[calc((100%-1.5em)/4)] justify-center">
+                        <span class="size-[0.625em] rounded-[0.25em]" style={`background: ${tint(0.72, 0.15, 1)}`}></span>
                       </span>
                     </div>
-                    <span class="mx-auto mb-1.5 h-1 w-12 rounded-full bg-foreground/40"></span>
+                    <span class="mx-auto mb-[0.375em] h-[0.25em] w-[3em] rounded-full bg-foreground/40"></span>
                   </div>
                 </div>
                 </div>
