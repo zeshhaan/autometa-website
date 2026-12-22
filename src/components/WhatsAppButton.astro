@@ -195,52 +195,72 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
     }
   }
 
+  /*
+   * Motion follows Emil Kowalski's animate, gestures and choreograph skills.
+   * The panel, the overlay and the button morph are one object, so they move
+   * together: same start, same duration, same curve. No stagger inside the
+   * panel, for the same reason. Exits are the entrance played back faster.
+   */
+
+  /* Desktop: a popover that grows out of the button. 200ms in, 150ms out, on
+     the strong ease-out. It scales from 0.95 around --origin, which the script
+     sets to the centre of the button's icon, so the panel visibly comes out of
+     (and goes back into) the thing you clicked. Scaling from a point below
+     the panel already moves it down, so there is no separate slide. */
   #contact-modal .modal-backdrop {
     opacity: 0;
     transition: opacity 0.15s var(--ease-out-strong);
   }
   #contact-modal.is-open .modal-backdrop {
     opacity: 1;
-    transition-duration: 0.25s;
+    transition-duration: 0.2s;
   }
 
   #contact-modal .modal-panel {
     opacity: 0;
-    scale: 0.97;
-    translate: 0 8px;
-    transform-origin: bottom right;
+    scale: 0.95;
+    transform-origin: var(--origin, 100% 100%);
     transition:
       opacity 0.15s var(--ease-out-strong),
-      scale 0.15s var(--ease-out-strong),
-      translate 0.15s var(--ease-out-strong);
+      scale 0.15s var(--ease-out-strong);
   }
   #contact-modal.is-open .modal-panel {
     opacity: 1;
     scale: 1;
-    translate: 0 0;
-    transition-duration: 0.25s;
+    transition-duration: 0.2s;
   }
 
-  /* Button morph: the WhatsApp glyph and the X share one cell and cross-fade
-     with a small turn; the label swaps from "Chat with us" to "Close" the same
-     way. Both labels share a grid cell so the pill doesn't change width. */
+  /* Button morph, on the panel's clock: the WhatsApp glyph and the X share a
+     cell and cross-fade with a small turn. The labels "Chat with us" and
+     "Close" share a cell too, so the pill keeps its width, and a 2px blur on
+     the outgoing label hides the seam so the swap reads as one word changing,
+     not two words overlapping. */
   #contact-fab :global(.fab-wa),
   #contact-fab :global(.fab-x),
   #contact-fab .fab-label > span {
     grid-area: 1 / 1;
     transition:
-      opacity 0.15s ease,
-      scale 0.2s var(--ease-out-strong),
-      rotate 0.2s var(--ease-out-strong);
+      opacity 0.15s var(--ease-out-strong),
+      scale 0.15s var(--ease-out-strong),
+      rotate 0.15s var(--ease-out-strong),
+      filter 0.15s var(--ease-out-strong);
+  }
+  #contact-fab.is-open :global(.fab-wa),
+  #contact-fab.is-open :global(.fab-x),
+  #contact-fab.is-open .fab-label > span {
+    transition-duration: 0.2s;
   }
   #contact-fab .fab-label-close {
     justify-self: center;
   }
   #contact-fab :global(.fab-x),
-  #contact-fab .fab-label-close {
+  #contact-fab .fab-label-close,
+  #contact-fab.is-open .fab-label-open {
     opacity: 0;
+    filter: blur(2px);
   }
   #contact-fab :global(.fab-x) {
+    filter: none;
     scale: 0.8;
     rotate: -45deg;
   }
@@ -252,45 +272,47 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
   #contact-fab.is-open :global(.fab-x),
   #contact-fab.is-open .fab-label-close {
     opacity: 1;
+    filter: none;
     scale: 1;
     rotate: 0deg;
   }
-  #contact-fab.is-open .fab-label-open {
-    opacity: 0;
-  }
 
   /*
-   * Mobile: bottom sheet. The panel slides up from below the viewport on the
-   * drawer curve (fast start, long soft settle) and is fully opaque the whole
-   * way, so it reads as a physical sheet rather than a fading card. Exit is
-   * quicker (200ms) than entrance (400ms). The sheet can be dragged down to
-   * dismiss; while dragging, the script turns the transition off and drives
-   * `translate` directly, so touch-action: none keeps the page from scrolling.
+   * Mobile: an edge-attached bottom sheet. It travels its own height
+   * (translate 100%) on the iOS sheet curve, --ease-drawer: 500ms in, which
+   * still feels quick because the curve is steep at the start, and 300ms out
+   * on the same curve so open and close read as one object. The overlay is
+   * linked to the sheet: same curve and duration, and during a drag its
+   * opacity is derived from how far the sheet has been pulled.
+   * While a finger is down the script turns transitions off and writes
+   * `translate` directly (1:1 tracking), then hands the release back to a
+   * transition whose duration it derives from the flick speed.
    */
   @media (max-width: 639.98px) {
     #contact-modal {
-      transition-delay: 0.2s;
+      transition-delay: 0.3s;
     }
     #contact-modal .modal-backdrop {
-      transition-duration: 0.2s;
+      transition: opacity 0.3s var(--ease-drawer);
     }
     #contact-modal.is-open .modal-backdrop {
-      transition-duration: 0.4s;
+      transition-duration: 0.5s;
     }
     #contact-modal .modal-panel {
       opacity: 1;
       scale: 1;
       translate: 0 100%;
-      touch-action: none;
-      transition: translate 0.2s var(--ease-out-strong);
+      touch-action: pan-x;
+      transition: translate 0.3s var(--ease-drawer);
     }
     #contact-modal.is-open .modal-panel {
       translate: 0 0;
-      transition-duration: 0.4s;
-      transition-timing-function: var(--ease-drawer);
+      transition-duration: 0.5s;
     }
   }
 
+  /* Reduced motion: fewer, gentler. Movement goes, the fades stay, and a drag
+     still tracks the finger because that motion is the user's own. */
   @media (prefers-reduced-motion: reduce) {
     #contact-fab :global(.fab-wa),
     #contact-fab :global(.fab-x) {
@@ -308,12 +330,25 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
     }
     #contact-modal.is-open .modal-panel {
       opacity: 1;
+      transition-duration: 0.2s;
+    }
+    #contact-modal,
+    #contact-modal .modal-backdrop {
+      transition-duration: 0.15s;
+    }
+    #contact-modal {
+      transition-duration: 0s;
+      transition-delay: 0.15s;
+    }
+    #contact-modal.is-open {
+      transition-delay: 0s;
     }
   }
 </style>
 
 <script>
   const fab = document.getElementById('contact-fab');
+  const fabIcon = fab?.querySelector<HTMLElement>('.fab-icon');
   const modal = document.getElementById('contact-modal');
   const closeBtn = document.getElementById('contact-modal-close');
   const backdrop = modal?.querySelector<HTMLElement>('.modal-backdrop');
@@ -322,9 +357,20 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let lastFocused: HTMLElement | null = null;
 
+  // Desktop popover: scale from the button's icon. offsetLeft/offsetTop are
+  // the panel's untransformed position inside the fixed, full-screen modal.
+  const setOrigin = () => {
+    if (!panel || !fabIcon || sheetQuery.matches) return;
+    const icon = fabIcon.getBoundingClientRect();
+    const x = icon.left + icon.width / 2 - panel.offsetLeft;
+    const y = icon.top + icon.height / 2 - panel.offsetTop;
+    panel.style.setProperty('--origin', `${x}px ${y}px`);
+  };
+
   const openModal = () => {
     if (!modal) return;
     lastFocused = document.activeElement as HTMLElement;
+    setOrigin();
     modal.classList.add('is-open');
     fab?.classList.add('is-open');
     fab?.setAttribute('aria-expanded', 'true');
@@ -366,52 +412,123 @@ const telHref = `tel:${site.whatsapp.replace(/[^0-9+]/g, '')}`;
   });
 
   // Drag the bottom sheet down to dismiss (mobile only).
-  // Dismisses past 25% of the sheet's height, or on a quick flick.
-  if (panel && backdrop) {
-    let startY = 0;
-    let startTime = 0;
-    let offset = 0;
-    let dragging = false;
+  //
+  // Track phase: the sheet is the finger. Transitions are off and `translate`
+  // is written straight onto the sheet; dragging up past the top rubber-bands.
+  // Release phase: dismiss past 40% of the sheet's height, or on a downward
+  // flick faster than 0.4px/ms (Vaul's threshold), measured over the last
+  // ~100ms rather than the whole drag. A dismiss leaves at the finger's speed:
+  // the drawer curve starts at 2.25x its average speed, so a duration of
+  // 2.25 x distance / velocity matches the flick, clamped to 150-300ms.
+  // A cancelled drag snaps back fast (250ms), so the UI doesn't look like it
+  // is disagreeing with the user in slow motion.
+  if (panel && backdrop && modal) {
+    const DISMISS_DISTANCE = 0.4;
+    const DISMISS_VELOCITY = 0.4;
+    const CURVE_START_SLOPE = 0.72 / 0.32;
 
-    const reset = () => {
+    let pointerId: number | null = null;
+    let startY = 0;
+    let baseOffset = 0;
+    let offset = 0;
+    let samples: { y: number; t: number }[] = [];
+    let settleTimer = 0;
+
+    const clearInline = () => {
       panel.style.transition = '';
       panel.style.translate = '';
       backdrop.style.transition = '';
       backdrop.style.opacity = '';
     };
 
+    // The sheet's current position, even mid-transition, so a sheet caught
+    // while it is still opening doesn't jump under the finger. The sheet rests
+    // on the bottom edge, so its offset is how far its top sits below that.
+    const currentOffset = () =>
+      panel.getBoundingClientRect().top - (window.innerHeight - panel.offsetHeight);
+
     panel.addEventListener('pointerdown', (e) => {
-      if (!sheetQuery.matches || reducedMotion.matches) return;
-      if (!modal?.classList.contains('is-open')) return;
+      if (!sheetQuery.matches || !modal.classList.contains('is-open')) return;
+      if (pointerId !== null) return; // a second finger doesn't restart the drag
       if ((e.target as HTMLElement).closest('a, button')) return;
-      dragging = true;
+      window.clearTimeout(settleTimer);
+      pointerId = e.pointerId;
+      baseOffset = reducedMotion.matches ? 0 : currentOffset();
+      offset = baseOffset;
       startY = e.clientY;
-      startTime = performance.now();
-      offset = 0;
+      samples = [{ y: e.clientY, t: e.timeStamp }];
       panel.setPointerCapture(e.pointerId);
       panel.style.transition = 'none';
       backdrop.style.transition = 'none';
+      panel.style.translate = `0 ${offset}px`;
     });
 
     panel.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const delta = e.clientY - startY;
-      // Pulling up past the top resists, so the sheet doesn't detach.
-      offset = delta > 0 ? delta : -Math.sqrt(-delta) * 2;
+      if (e.pointerId !== pointerId) return;
+      const raw = baseOffset + e.clientY - startY;
+      offset = raw >= 0 ? raw : -Math.sqrt(-raw) * 2;
       panel.style.translate = `0 ${offset}px`;
-      const progress = Math.max(0, offset) / panel.offsetHeight;
-      backdrop.style.opacity = String(1 - progress);
+      backdrop.style.opacity = String(1 - Math.max(0, offset) / panel.offsetHeight);
+      samples.push({ y: e.clientY, t: e.timeStamp });
+      while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
     });
 
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      const velocity = offset / Math.max(1, performance.now() - startTime);
-      const shouldClose = offset > panel.offsetHeight * 0.25 || velocity > 0.5;
-      // Clearing the inline styles hands control back to the CSS transition,
-      // which animates from the dragged position to open or closed.
-      reset();
-      if (shouldClose) closeModal();
+    const endDrag = (e: PointerEvent) => {
+      if (e.pointerId !== pointerId) return;
+      pointerId = null;
+
+      // Include the release itself, so a drag that stops before the finger
+      // lifts reads as slow, not as a flick.
+      samples.push({ y: e.clientY, t: e.timeStamp });
+      while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+      const first = samples[0];
+      const last = samples[samples.length - 1];
+      const velocity = (last.y - first.y) / Math.max(1, last.t - first.t);
+      const height = panel.offsetHeight;
+      const shouldClose = offset > height * DISMISS_DISTANCE || velocity > DISMISS_VELOCITY;
+
+      if (reducedMotion.matches) {
+        // No travel: a closing sheet fades where the finger left it.
+        if (shouldClose) {
+          backdrop.style.transition = '';
+          backdrop.style.opacity = '';
+          panel.style.transition = '';
+          closeModal();
+          settleTimer = window.setTimeout(clearInline, 200);
+        } else {
+          panel.style.transition = 'translate 0.15s var(--ease-out-strong)';
+          backdrop.style.transition = 'opacity 0.15s var(--ease-out-strong)';
+          panel.style.translate = '';
+          backdrop.style.opacity = '';
+          settleTimer = window.setTimeout(clearInline, 200);
+        }
+        return;
+      }
+
+      let duration: number;
+      if (shouldClose) {
+        const remaining = height - Math.max(0, offset);
+        const fromFlick = velocity > 0 ? (CURVE_START_SLOPE * remaining) / velocity : Infinity;
+        duration = Math.min(300, Math.max(150, fromFlick));
+      } else {
+        duration = 250;
+      }
+
+      // Hand the release back to CSS: set the duration inline, then clear the
+      // inline position so the transition runs from where the finger let go.
+      const t = `${duration}ms var(--ease-drawer)`;
+      panel.style.transition = `translate ${t}`;
+      backdrop.style.transition = `opacity ${t}`;
+      panel.style.translate = '';
+      backdrop.style.opacity = '';
+      if (shouldClose) {
+        modal.style.transitionDelay = `${duration}ms`;
+        closeModal();
+      }
+      settleTimer = window.setTimeout(() => {
+        clearInline();
+        modal.style.transitionDelay = '';
+      }, duration + 50);
     };
 
     panel.addEventListener('pointerup', endDrag);
