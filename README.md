@@ -34,6 +34,7 @@ npm run deploy
 ```
 src/
   data/site.ts          ← all copy: what we build, industries, capabilities, FAQ, nav
+  data/seo.ts           ← JSON-LD structured data, sitemap page list, /llms.txt text
   layouts/Layout.astro  ← <head>, SEO/OG, pre-paint theme script, reveal observer
   styles/global.css     ← OKLCH design tokens + Tailwind theme + utilities
   components/            ← Navbar, Footer, Button, Section, BuildRow, CapabilityCard,
@@ -43,7 +44,10 @@ src/
     index.astro             ← single-page landing (hero, what we build, industries,
                                 capabilities, integrations, why, process, FAQ, contact)
     solutions/[slug].astro  ← unlinked detail page per product (getStaticPaths)
+    sitemap.xml.ts          ← /sitemap.xml (homepage only; /solutions is left out on purpose)
+    llms.txt.ts             ← /llms.txt, a plain-text summary for AI assistants
     404.astro
+public/robots.txt       ← allows all crawlers, points at the sitemap
 public/fonts/           ← Instrument Sans + Monaspace Neon (self-hosted)
 public/og.png           ← social share image (generated, see below)
 scripts/og/             ← og.html (source of og.png) + render.cjs

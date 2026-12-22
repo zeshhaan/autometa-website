@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { homeGraph } from '../data/seo';
 import Section from '../components/Section.astro';
 import Background from '../components/Background.astro';
 import ShinyBadge from '../components/ShinyBadge.astro';
@@ -21,7 +22,7 @@ const processSteps = [
 ];
 ---
 
-<Layout>
+<Layout structuredData={homeGraph}>
   <!-- ░░ HERO ░░ -->
   <section class="relative flex min-h-[90svh] items-center justify-center overflow-hidden pb-20 pt-28">
     <Background />

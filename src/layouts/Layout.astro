@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { site } from '../data/site';
+import { siteGraph } from '../data/seo';
 
 interface Props {
   title?: string;
@@ -11,6 +12,8 @@ interface Props {
   /** Social share image. Defaults to public/og.png (1200x630). */
   image?: string;
   imageAlt?: string;
+  /** Extra schema.org JSON-LD nodes for this page, added to the site-wide graph. */
+  structuredData?: Record<string, unknown>[];
 }
 
 // Bump the ?v= value whenever public/og.png changes, so LinkedIn, WhatsApp and X
@@ -22,6 +25,7 @@ const {
   description = site.description,
   image = DEFAULT_OG_IMAGE,
   imageAlt = `Autometa: ${site.tagline}`,
+  structuredData = [],
 } = Astro.props;
 
 const fullTitle = title ? `${title} · Autometa` : 'Autometa · World-class products, built end to end';
@@ -30,6 +34,7 @@ const canonical = new URL(Astro.url.pathname, siteUrl).href;
 // Social crawlers (LinkedIn, X, WhatsApp, Facebook) need an absolute image URL.
 const imageUrl = new URL(image, siteUrl).href;
 const isDefaultImage = image === DEFAULT_OG_IMAGE;
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...siteGraph, ...structuredData] }).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -59,6 +64,10 @@ const isDefaultImage = image === DEFAULT_OG_IMAGE;
     <meta name="twitter:image:alt" content={imageAlt} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    <script type="application/ld+json" set:html={jsonLd} />
     <!-- Updated by the theme scripts to match the chosen theme, not the OS one. -->
     <meta name="theme-color" content="#0c0d12" />
 
