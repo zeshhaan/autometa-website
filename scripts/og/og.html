@@ -1,0 +1,156 @@
+<!doctype html>
+<!--
+  Source for public/og.png (1200x630 social share image).
+  Regenerate after editing: node scripts/og/render.cjs (see that file for setup)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Instrument Sans"; src: url("../../public/fonts/InstrumentSans.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "Monaspace Neon"; src: url("../../public/fonts/MonaspaceNeon.woff2") format("woff2"); font-weight: 200 800; }
+
+  :root {
+    --h: 265;
+    --bg: oklch(0.1408 0.0044 var(--h));
+    --card: oklch(0.1703 0.0085 var(--h));
+    --card-muted: oklch(0.2139 0.0101 var(--h));
+    --fg: oklch(0.9824 0.0013 var(--h));
+    --muted: oklch(0.708 0.014 var(--h));
+    --border: oklch(0.278 0.015 var(--h));
+    --border-strong: oklch(0.34 0.016 var(--h));
+    --highlight: oklch(0.378 0.015 var(--h));
+    --accent: oklch(0.7 0.16 var(--h));
+    --success: oklch(0.78 0.2 155);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    position: relative; overflow: hidden;
+    background: var(--bg); color: var(--fg);
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Backdrop: same grid + aurora language as the site hero */
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 80% at 72% 40%, #000 10%, transparent 72%);
+  }
+  .aurora { position: absolute; border-radius: 9999px; filter: blur(90px); }
+  .a1 { width: 760px; height: 520px; right: -160px; top: -220px; opacity: .55;
+        background: radial-gradient(circle, var(--accent), transparent 65%); }
+  .a2 { width: 520px; height: 420px; left: -200px; bottom: -260px; opacity: .25;
+        background: radial-gradient(circle, color-mix(in oklab, var(--accent) 70%, var(--fg)), transparent 68%); }
+
+  .content { position: absolute; inset: 0; padding: 72px 80px; display: flex; flex-direction: column; }
+
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+  .brand svg { width: 38px; height: 38px; color: var(--accent); }
+
+  .eyebrow { margin-top: 58px; font-family: "Monaspace Neon", monospace; font-size: 17px;
+             letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin-top: 16px; font-size: 62px; line-height: 1.06; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
+  .sub { margin-top: 20px; font-size: 24px; line-height: 1.4; color: var(--muted); max-width: 600px; }
+
+  .footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+  .chips { display: flex; gap: 10px; }
+  .chip { font-family: "Monaspace Neon", monospace; font-size: 17px; padding: 9px 18px; border-radius: 999px;
+          border: 1px solid var(--border-strong); background: color-mix(in oklab, var(--card) 80%, transparent); color: var(--fg); }
+  .domain { font-family: "Monaspace Neon", monospace; font-size: 20px; color: var(--muted); }
+
+  /* Device cluster on the right: browser, desktop-ish panel and a phone */
+  .devices { position: absolute; right: 48px; top: 112px; width: 400px; height: 340px; }
+  .win {
+    position: absolute; left: 0; top: 0; width: 350px; height: 250px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--highlight), 0 30px 60px -20px #000c;
+    overflow: hidden;
+  }
+  .bar { height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--card-muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+  .url { margin-left: 12px; height: 16px; flex: 1; border-radius: 6px; background: color-mix(in oklab, var(--bg) 70%, transparent); }
+  .body { display: grid; grid-template-columns: 70px 1fr; height: calc(100% - 34px); }
+  .side { border-right: 1px solid var(--border); padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .side i { display: block; height: 8px; border-radius: 4px; background: var(--card-muted); }
+  .side i:first-child { background: color-mix(in oklab, var(--accent) 55%, transparent); }
+  .main { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { height: 44px; border-radius: 9px; background: var(--card-muted); padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+  .stat b { display: block; height: 6px; width: 60%; border-radius: 3px; background: var(--border-strong); }
+  .stat s { display: block; height: 9px; width: 80%; border-radius: 3px; background: var(--fg); opacity: .8; text-decoration: none; }
+  .chart { flex: 1; border-radius: 10px; background: var(--card-muted); display: flex; align-items: flex-end; gap: 8px; padding: 12px; }
+  .chart span { flex: 1; border-radius: 4px 4px 2px 2px; background: color-mix(in oklab, var(--accent) 70%, transparent); }
+  .chart span:nth-child(odd) { background: color-mix(in oklab, var(--accent) 40%, transparent); }
+
+  .phone {
+    position: absolute; right: 0; top: 96px; width: 132px; height: 262px; border-radius: 26px; padding: 7px;
+    background: oklch(0.22 0.01 var(--h)); border: 1px solid var(--border-strong);
+    box-shadow: inset 0 1px 0 var(--highlight), 0 30px 60px -18px #000;
+  }
+  .screen { width: 100%; height: 100%; border-radius: 20px; background: var(--card); overflow: hidden; padding: 22px 10px 10px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .island { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 38px; height: 10px; border-radius: 6px; background: #000; }
+  .hero { height: 70px; border-radius: 10px; background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 70%, transparent), color-mix(in oklab, var(--accent) 15%, transparent)); }
+  .line { height: 7px; border-radius: 4px; background: var(--card-muted); }
+  .line.s { width: 60%; }
+  .row { display: flex; gap: 6px; }
+  .row div { flex: 1; height: 44px; border-radius: 8px; background: var(--card-muted); }
+  .cta { margin-top: auto; height: 22px; border-radius: 999px; background: var(--fg); opacity: .9; }
+
+  .ai {
+    position: absolute; left: 34px; bottom: -6px; display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 14px; background: var(--card-muted); border: 1px solid var(--border-strong);
+    box-shadow: inset 0 1px 0 var(--highlight), 0 20px 40px -16px #000;
+    font-size: 16px; color: var(--fg);
+  }
+  .ai .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px color-mix(in oklab, var(--success) 25%, transparent); }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+
+  <div class="devices" aria-hidden="true">
+    <div class="win">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url"></span></div>
+      <div class="body">
+        <div class="side"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="main">
+          <div class="stats"><div class="stat"><b></b><s></s></div><div class="stat"><b></b><s></s></div><div class="stat"><b></b><s></s></div></div>
+          <div class="chart">
+            <span style="height:38%"></span><span style="height:55%"></span><span style="height:46%"></span><span style="height:70%"></span>
+            <span style="height:62%"></span><span style="height:84%"></span><span style="height:76%"></span><span style="height:96%"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone"><div class="screen">
+      <span class="island"></span>
+      <div class="hero"></div>
+      <div class="line"></div><div class="line s"></div>
+      <div class="row"><div></div><div></div></div>
+      <div class="cta"></div>
+    </div></div>
+    <div class="ai"><span class="pulse"></span>AI agent connected</div>
+  </div>
+
+  <div class="content">
+    <div class="brand">
+      <svg viewBox="0 0 470 469" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" d="M235 0C255.102 0 274.61 2.53273 293.234 7.27087L372.083 175.875V44.0833C431.365 86.6542 470 156.055 470 234.5C470 364.011 364.787 469 235 469C214.89 469 195.377 466.452 176.747 461.71L97.9167 293.125V424.898C38.6406 382.326 0 312.941 0 234.5C0 104.989 105.213 0 235 0ZM235 97.7083C159.291 97.7083 97.9167 158.952 97.9167 234.5C97.9167 310.048 159.291 371.292 235 371.292C310.709 371.292 372.083 310.048 372.083 234.5C372.083 158.952 310.709 97.7083 235 97.708"/></svg>
+      Autometa
+    </div>
+    <p class="eyebrow">Product studio</p>
+    <h1>World-class products,<br />built end to end.</h1>
+    <p class="sub">Strategy, design, engineering, AI and growth,<br />all from one team.</p>
+    <div class="footer">
+      <div class="chips"><span class="chip">Web</span><span class="chip">Mobile</span><span class="chip">Desktop</span><span class="chip">AI</span></div>
+      <span class="domain">autometa.ae</span>
+    </div>
+  </div>
+</body>
+</html>

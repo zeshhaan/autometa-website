@@ -36,15 +36,17 @@ src/
   data/site.ts          ← all copy: what we build, industries, capabilities, FAQ, nav
   layouts/Layout.astro  ← <head>, SEO/OG, pre-paint theme script, reveal observer
   styles/global.css     ← OKLCH design tokens + Tailwind theme + utilities
-  components/            ← Navbar, Footer, Button, Section, SolutionCard, FeatureCard,
-                            ShinyBadge, Background, Faq, ThemeToggle, Icon, Logo, …
+  components/            ← Navbar, Footer, Button, Section, BuildRow, CapabilityCard,
+                            FeatureCard, Integrations, ShinyBadge, SlotBadge, Background,
+                            Faq, ThemeToggle, WhatsAppButton, Icon, Logo, …
   pages/
     index.astro             ← single-page landing (hero, what we build, industries,
                                 capabilities, integrations, why, process, FAQ, contact)
     solutions/[slug].astro  ← unlinked detail page per product (getStaticPaths)
     404.astro
 public/fonts/           ← Instrument Sans + Monaspace Neon (self-hosted)
-public/og.png           ← social share image
+public/og.png           ← social share image (generated, see below)
+scripts/og/             ← og.html (source of og.png) + render.cjs
 ```
 
 ## Editing content
@@ -62,8 +64,16 @@ Almost everything lives in `src/data/site.ts`.
 - `products`: detailed pages generated at `/solutions/<slug>` by `src/pages/solutions/[slug].astro`.
   They stay reachable by URL but are deliberately not linked from the nav, homepage or footer.
 
-## Before going live: replace these placeholders
+## Social share image
 
-- `site.whatsapp` and `site.email` in `src/data/site.ts`
-- `site` URL in `astro.config.mjs` (used for canonical/OG URLs) if not `autometa.ae`
-- `name` in `wrangler.jsonc` if you want a different Worker name
+`public/og.png` (1200×630) is rendered from `scripts/og/og.html`, which uses the site's
+fonts and colours. To change it, edit the HTML, then:
+
+```bash
+npm i --no-save playwright && npx playwright install chromium   # once
+node scripts/og/render.cjs
+```
+
+Then bump the `?v=` value of `DEFAULT_OG_IMAGE` in `src/layouts/Layout.astro` so social
+apps stop showing their cached copy. The image URL is made absolute from `site` in
+`astro.config.mjs`.

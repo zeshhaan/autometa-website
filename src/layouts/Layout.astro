@@ -8,17 +8,28 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Social share image. Defaults to public/og.png (1200x630). */
   image?: string;
+  imageAlt?: string;
 }
+
+// Bump the ?v= value whenever public/og.png changes, so LinkedIn, WhatsApp and X
+// fetch the new image instead of showing their cached copy.
+const DEFAULT_OG_IMAGE = '/og.png?v=2';
 
 const {
   title,
   description = site.description,
-  image = '/og.png',
+  image = DEFAULT_OG_IMAGE,
+  imageAlt = `Autometa: ${site.tagline}`,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · Autometa` : 'Autometa · World-class products, built end to end';
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://autometa.ae').href;
+const siteUrl = Astro.site ?? 'https://autometa.ae';
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+// Social crawlers (LinkedIn, X, WhatsApp, Facebook) need an absolute image URL.
+const imageUrl = new URL(image, siteUrl).href;
+const isDefaultImage = image === DEFAULT_OG_IMAGE;
 ---
 
 <!doctype html>
@@ -36,11 +47,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://autometa.ae
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={image} />
+    <meta property="og:image" content={imageUrl} />
+    {isDefaultImage && <meta property="og:image:type" content="image/png" />}
+    {isDefaultImage && <meta property="og:image:width" content="1200" />}
+    {isDefaultImage && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Updated by the theme scripts to match the chosen theme, not the OS one. -->
